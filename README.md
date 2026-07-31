@@ -1,31 +1,53 @@
-# Phil Web App
+# Phil’s Web App
 
-A tiny static hello world site built with plain HTML, CSS, and JavaScript.
+A minimal Next.js 16 dashboard prototype designed for GitHub Pages static export.
 
-## Files
+## Current features
 
-- `index.html`
-- `styles.css`
-- `script.js`
+- lightweight fake username/password gate for one admin user
+- welcome dashboard screen
+- left sidebar navigation
+- placeholder Quiz section
+- persistent client-side session until logout
+- GitHub Pages deployment workflow
 
-## Publish on GitHub Pages
+## Important limitation
 
-This site is GitHub Pages-compatible because it is fully static and uses relative asset paths.
+This project uses a **fake gate**, not real security.
 
-1. Create a new GitHub repository and push this folder to the `main` branch.
-2. In GitHub, open the repository.
-3. Go to `Settings` → `Pages`.
-4. Under `Build and deployment`, choose `Deploy from a branch`.
-5. Select branch `main` and folder `/ (root)`.
-6. Save the settings.
-7. Wait for GitHub Pages to publish the site, then open the provided site URL.
+- credentials are not stored as plain text in the UI code
+- access is checked in the browser against obfuscated hashes
+- a determined user can still reverse-engineer or bypass it
 
-## Local preview
+If you later want real protection, move to **server-side auth** on a platform like Vercel with a backend.
 
-You can open `index.html` directly in a browser, or run a simple local server, for example:
+## Local development
 
 ```bash
-python3 -m http.server 8000
+npm install
+npm run dev
 ```
 
-Then visit `http://localhost:8000`.
+Open `http://localhost:3000`.
+
+## Checks
+
+```bash
+npm run lint
+npm test
+npm run build
+```
+
+## GitHub Pages deployment
+
+This repo is configured for static export with the correct production base path for:
+
+- `https://mauricepinceouverte.github.io/phil-webapp/`
+
+The workflow in `.github/workflows/deploy-pages.yml` will:
+
+1. install dependencies
+2. run tests
+3. build the Next.js static export
+4. deploy the `out/` directory to GitHub Pages
+
