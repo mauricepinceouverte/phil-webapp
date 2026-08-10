@@ -21,6 +21,21 @@ describe('FakeDashboardShell', () => {
     expect(screen.getByRole('button', { name: /quiz/i })).toBeInTheDocument();
   });
 
+  it('opens the integrated manex a quiz from the quiz library', async () => {
+    const user = userEvent.setup();
+
+    render(<FakeDashboardShell />);
+
+    await user.type(await screen.findByLabelText(/username/i), 'Avarrephil');
+    await user.type(screen.getByLabelText(/password/i), 'concorde');
+    await user.click(screen.getByRole('button', { name: /sign in/i }));
+    await user.click(await screen.findByRole('button', { name: /^quiz$/i }));
+    await user.click(screen.getByRole('button', { name: /open quiz/i }));
+
+    expect(await screen.findByRole('heading', { name: /manex a/i })).toBeInTheDocument();
+    expect(screen.getByText(/administration et gestion/i)).toBeInTheDocument();
+  });
+
   it('returns to the login screen after logout', async () => {
     const user = userEvent.setup();
 

@@ -2,9 +2,12 @@
 
 import { FormEvent, useEffect, useMemo, useState } from 'react';
 
+import { ManexAQuiz } from '@/components/manex-a-quiz';
 import { clearSession, hasActiveSession, isValidCredential, persistSession } from '@/lib/fake-auth';
+import { MANEX_A_CHAPTERS } from '@/lib/manex-a-data';
 
 type DashboardSection = 'welcome' | 'quiz';
+type QuizView = 'catalog' | 'manex-a';
 
 const dashboardCopy: Record<DashboardSection, { eyebrow: string; title: string; body: string }> = {
   welcome: {
@@ -14,8 +17,8 @@ const dashboardCopy: Record<DashboardSection, { eyebrow: string; title: string; 
   },
   quiz: {
     eyebrow: 'Section',
-    title: 'Quiz',
-    body: 'Quiz tools will appear here later. For now, this placeholder reserves the section in the dashboard navigation.',
+    title: 'Quiz library',
+    body: 'Review and launch the available quizzes from here. New quiz modules can be added without changing the broader dashboard structure.',
   },
 };
 
@@ -23,6 +26,7 @@ export function FakeDashboardShell() {
   const [isLoadingSession, setIsLoadingSession] = useState(true);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [activeSection, setActiveSection] = useState<DashboardSection>('welcome');
+  const [activeQuiz, setActiveQuiz] = useState<QuizView>('catalog');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
@@ -46,6 +50,10 @@ export function FakeDashboardShell() {
   }, []);
 
   const currentSection = useMemo(() => dashboardCopy[activeSection], [activeSection]);
+  const totalQuizQuestions = useMemo(
+    () => MANEX_A_CHAPTERS.reduce((sum, chapter) => sum + chapter.questions.length, 0),
+    [],
+  );
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -71,9 +79,49 @@ export function FakeDashboardShell() {
     clearSession();
     setIsAuthenticated(false);
     setActiveSection('welcome');
+    setActiveQuiz('catalog');
     setUsername('');
     setPassword('');
     setErrorMessage('');
+  }
+
+  function renderPanelContent() {
+    if (activeSection === 'quiz' && activeQuiz === 'manex-a') {
+      return <ManexAQuiz onBack={() => setActiveQuiz('catalog')} />;
+    }
+
+    if (activeSection === 'quiz') {
+      return (
+        <div className="quiz-library-grid">
+          <div className="panel-card quiz-library-intro">
+            <p className="eyebrow">{currentSection.eyebrow}</p>
+            <h1>{currentSection.title}</h1>
+            <p className="supporting-copy">{currentSection.body}</p>
+          </div>
+
+          <button className="quiz-library-card" onClick={() => setActiveQuiz('manex-a')} type="button">
+            <div className="quiz-library-card-header">
+              <span className="quiz-library-chip">Integrated quiz</span>
+              <span className="quiz-library-count">{totalQuizQuestions} questions</span>
+            </div>
+            <h2>Manex A</h2>
+            <p>
+              Chapter-based training imported from the shared React quiz source and adapted to the
+              current dashboard experience.
+            </p>
+            <span className="quiz-library-link">Open quiz →</span>
+          </button>
+        </div>
+      );
+    }
+
+    return (
+      <div className="panel-card">
+        <p className="eyebrow">{currentSection.eyebrow}</p>
+        <h1>{currentSection.title}</h1>
+        <p className="supporting-copy">{currentSection.body}</p>
+      </div>
+    );
   }
 
   if (isLoadingSession) {
@@ -166,13 +214,7 @@ export function FakeDashboardShell() {
         </button>
       </aside>
 
-      <section className="dashboard-panel">
-        <div className="panel-card">
-          <p className="eyebrow">{currentSection.eyebrow}</p>
-          <h1>{currentSection.title}</h1>
-          <p className="supporting-copy">{currentSection.body}</p>
-        </div>
-      </section>
+      <section className="dashboard-panel">{renderPanelContent()}</section>
     </main>
   );
 }
