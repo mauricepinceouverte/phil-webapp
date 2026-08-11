@@ -1,14 +1,18 @@
-# Phil’s Web App
+# Phil's Dashboard
 
-A minimal Next.js 16 dashboard prototype designed for GitHub Pages static export.
+A responsive personal app launcher built with Next.js 16 and designed for GitHub Pages static export.
 
 ## Current features
 
 - lightweight fake username/password gate for one admin user
-- welcome dashboard screen
-- left sidebar navigation
-- quiz library inside the dashboard
+- responsive app-launcher home and mobile navigation drawer
+- reusable dashboard shell for future apps
+- light, dark, and system themes
+- quiz library inside one top-level Quiz app
 - integrated **Manex A** and **SGS** quizzes with chapter selection, immediate correction, and explanations
+- locally saved active sessions, submitted answers, completed chapters, and best scores
+- resume actions on the launcher, quiz library, and chapter cards
+- theme and local-data settings
 - persistent client-side session until logout
 - GitHub Pages deployment workflow
 
@@ -51,4 +55,3 @@ The workflow in `.github/workflows/deploy-pages.yml` will:
 2. run tests
 3. build the Next.js static export
 4. deploy the `out/` directory to GitHub Pages
-
