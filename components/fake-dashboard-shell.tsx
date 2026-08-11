@@ -3,11 +3,33 @@
 import { FormEvent, useEffect, useMemo, useState } from 'react';
 
 import { ManexAQuiz } from '@/components/manex-a-quiz';
+import { SgsQuiz } from '@/components/sgs-quiz';
 import { clearSession, hasActiveSession, isValidCredential, persistSession } from '@/lib/fake-auth';
 import { MANEX_A_CHAPTERS } from '@/lib/manex-a-data';
+import { SGS_CHAPTERS } from '@/lib/sgs-data';
+import type { QuizModule } from '@/lib/quiz-types';
 
 type DashboardSection = 'welcome' | 'quiz';
-type QuizView = 'catalog' | 'manex-a';
+type QuizView = 'catalog' | 'manex-a' | 'sgs';
+
+const quizModules: QuizModule[] = [
+  {
+    id: 'manex-a',
+    title: 'Manex A',
+    badge: 'Integrated quiz',
+    description:
+      'Chapter-based training imported from the shared React quiz source and adapted to the current dashboard experience.',
+    chapters: MANEX_A_CHAPTERS,
+  },
+  {
+    id: 'sgs',
+    title: 'SGS',
+    badge: 'Integrated quiz',
+    description:
+      'Safety management system training integrated from the same shared React quiz repository and rebuilt for this dashboard.',
+    chapters: SGS_CHAPTERS,
+  },
+];
 
 const dashboardCopy: Record<DashboardSection, { eyebrow: string; title: string; body: string }> = {
   welcome: {
@@ -50,10 +72,6 @@ export function FakeDashboardShell() {
   }, []);
 
   const currentSection = useMemo(() => dashboardCopy[activeSection], [activeSection]);
-  const totalQuizQuestions = useMemo(
-    () => MANEX_A_CHAPTERS.reduce((sum, chapter) => sum + chapter.questions.length, 0),
-    [],
-  );
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -90,6 +108,10 @@ export function FakeDashboardShell() {
       return <ManexAQuiz onBack={() => setActiveQuiz('catalog')} />;
     }
 
+    if (activeSection === 'quiz' && activeQuiz === 'sgs') {
+      return <SgsQuiz onBack={() => setActiveQuiz('catalog')} />;
+    }
+
     if (activeSection === 'quiz') {
       return (
         <div className="quiz-library-grid">
@@ -99,18 +121,30 @@ export function FakeDashboardShell() {
             <p className="supporting-copy">{currentSection.body}</p>
           </div>
 
-          <button className="quiz-library-card" onClick={() => setActiveQuiz('manex-a')} type="button">
-            <div className="quiz-library-card-header">
-              <span className="quiz-library-chip">Integrated quiz</span>
-              <span className="quiz-library-count">{totalQuizQuestions} questions</span>
-            </div>
-            <h2>Manex A</h2>
-            <p>
-              Chapter-based training imported from the shared React quiz source and adapted to the
-              current dashboard experience.
-            </p>
-            <span className="quiz-library-link">Open quiz →</span>
-          </button>
+          {quizModules.map((quizModule) => {
+            const totalQuizQuestions = quizModule.chapters.reduce(
+              (sum, chapter) => sum + chapter.questions.length,
+              0,
+            );
+
+            return (
+              <button
+                key={quizModule.id}
+                aria-label={`Open ${quizModule.title} quiz`}
+                className="quiz-library-card"
+                onClick={() => setActiveQuiz(quizModule.id as QuizView)}
+                type="button"
+              >
+                <div className="quiz-library-card-header">
+                  <span className="quiz-library-chip">{quizModule.badge}</span>
+                  <span className="quiz-library-count">{totalQuizQuestions} questions</span>
+                </div>
+                <h2>{quizModule.title}</h2>
+                <p>{quizModule.description}</p>
+                <span className="quiz-library-link">Open quiz →</span>
+              </button>
+            );
+          })}
         </div>
       );
     }

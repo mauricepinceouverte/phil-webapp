@@ -1,21 +1,6 @@
-export type QuizQuestion = {
-  ref: string;
-  q: string;
-  options: string[];
-  correct: number;
-  exp: string;
-};
+import type { QuizChapter } from '@/lib/quiz-types';
 
-export type QuizChapter = {
-  id: string;
-  num: string;
-  title: string;
-  range: string;
-  accent: string;
-  questions: QuizQuestion[];
-};
-
-export const MANEX_A_CHAPTERS = [
+export const MANEX_A_CHAPTERS: QuizChapter[] = [
   {
     id: "ch0",
     num: "0",

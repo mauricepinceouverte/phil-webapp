@@ -8,7 +8,7 @@ A minimal Next.js 16 dashboard prototype designed for GitHub Pages static export
 - welcome dashboard screen
 - left sidebar navigation
 - quiz library inside the dashboard
-- integrated **Manex A** quiz with chapter selection, immediate correction, and explanations
+- integrated **Manex A** and **SGS** quizzes with chapter selection, immediate correction, and explanations
 - persistent client-side session until logout
 - GitHub Pages deployment workflow
 

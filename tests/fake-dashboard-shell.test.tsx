@@ -30,10 +30,25 @@ describe('FakeDashboardShell', () => {
     await user.type(screen.getByLabelText(/password/i), 'concorde');
     await user.click(screen.getByRole('button', { name: /sign in/i }));
     await user.click(await screen.findByRole('button', { name: /^quiz$/i }));
-    await user.click(screen.getByRole('button', { name: /open quiz/i }));
+    await user.click(screen.getByRole('button', { name: /open manex a quiz/i }));
 
     expect(await screen.findByRole('heading', { name: /manex a/i })).toBeInTheDocument();
     expect(screen.getByText(/administration et gestion/i)).toBeInTheDocument();
+  });
+
+  it('opens the integrated sgs quiz from the quiz library', async () => {
+    const user = userEvent.setup();
+
+    render(<FakeDashboardShell />);
+
+    await user.type(await screen.findByLabelText(/username/i), 'Avarrephil');
+    await user.type(screen.getByLabelText(/password/i), 'concorde');
+    await user.click(screen.getByRole('button', { name: /sign in/i }));
+    await user.click(await screen.findByRole('button', { name: /^quiz$/i }));
+    await user.click(screen.getByRole('button', { name: /open sgs quiz/i }));
+
+    expect(await screen.findByRole('heading', { name: /^sgs$/i })).toBeInTheDocument();
+    expect(screen.getByText(/politique de sécurité et organisation/i)).toBeInTheDocument();
   });
 
   it('returns to the login screen after logout', async () => {
